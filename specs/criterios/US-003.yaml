@@ -1,0 +1,24 @@
+story_id: "US-003"
+titulo_historia: "Como Admin quiero editar los datos de un usuario para corregir o actualizar su información"
+criterios_aceptacion:
+  escenarios_exito:
+    - "Admin abre el formulario de edición de otro usuario, precargado con sus datos actuales (nombre, segundo nombre, apellido, email, estado), cambia lo que corresponda, guarda → los cambios se reflejan de inmediato en la tabla de usuarios."
+  validaciones_reglas:
+    - "Aplican las mismas validaciones de formato que en US-001 a los campos editables: sin caracteres especiales, email válido con dominio @cidenet.com.co, unicidad de email excluyendo el propio registro que se edita."
+    - "El rol no aparece como campo editable en este formulario (es inmutable tras la creación, ver US-001)."
+    - "La contraseña no se edita desde esta pantalla (edición de datos, no reseteo de contraseña)."
+    - "Admin no edita su propia cuenta desde esta pantalla — su autoedición pasa por US-007, igual que Editor/Viewer, para mantener consistencia."
+    - "No se puede marcar como inactivo al único usuario Admin activo del sistema: la protección del 'último Admin' aplica también a la inactivación, no solo a la eliminación (US-004). El sistema lo impide con un mensaje de error explícito. [gap USR]"
+  manejo_errores:
+    - "Mismo patrón que US-001: mensaje específico junto al campo que falló + toast no invasivo de error general."
+    - "Si el usuario que se está editando fue eliminado por otra sesión mientras el formulario estaba abierto, al guardar se muestra un error indicando que el usuario ya no existe."
+  requisitos_ux:
+    - "Editor no tiene acceso a este formulario (solo lectura sobre `users`); Viewer tampoco."
+  casos_edge:
+    - "Editar el email de un usuario a uno ya usado por otro usuario activo o inactivo: se bloquea igual que en creación (unicidad global, no solo entre activos)."
+validacion_smart:
+  specific: true
+  measurable: true
+  achievable: true
+  relevant: true
+  testable: true

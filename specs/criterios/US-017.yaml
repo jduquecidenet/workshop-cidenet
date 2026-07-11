@@ -1,0 +1,27 @@
+story_id: "US-017-AUTH"
+titulo_historia: "Como usuario registrado y activo quiero iniciar sesión con email y contraseña para acceder al sistema según mi rol"
+criterios_aceptacion:
+  escenarios_exito:
+    - "Un usuario activo ingresa email y contraseña correctos → se crea su sesión (cookie, inactividad 15 min) y accede según su rol."
+    - "Existe un botón de logout que invalida la sesión de inmediato y redirige al login."
+  validaciones_reglas:
+    - "La sesión expira por inactividad: se renueva con cada acción y caduca tras 15 minutos sin actividad."
+    - "Un usuario tiene una sola sesión activa: iniciar sesión en un dispositivo nuevo cierra la sesión anterior."
+    - "Un usuario con contraseña temporal (reseteo de Admin o seed inicial) debe cambiarla obligatoriamente en su primer login antes de usar el sistema."
+    - "La contraseña se compara contra el hash almacenado (US-009-SEC)."
+  manejo_errores:
+    - "Credenciales inválidas → mensaje genérico 'email o contraseña incorrectos', sin revelar cuál falló ni si el email existe."
+    - "Usuario inactivo o borrado → no puede iniciar sesión (mensaje genérico, sin revelar el estado de la cuenta)."
+    - "Tras 5 intentos fallidos en 5 min → cuenta bloqueada 15 min; durante el bloqueo el acceso se niega aunque las credenciales sean correctas (US-013-MON)."
+  requisitos_ux:
+    - "La contraseña se ingresa enmascarada con opción de mostrarla mientras se mantiene presionado (coherente con US-001)."
+    - "Cada intento (exitoso o fallido) se registra en el log/monitoreo."
+  casos_edge:
+    - "Si el usuario ya tiene una sesión y vuelve a loguearse en otro navegador, la sesión previa deja de ser válida en su siguiente acción."
+    - "Un usuario con cambio de contraseña pendiente no puede saltarse ese paso navegando a otra URL."
+validacion_smart:
+  specific: true
+  measurable: true
+  achievable: true
+  relevant: true
+  testable: true

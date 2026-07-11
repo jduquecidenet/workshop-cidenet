@@ -1,0 +1,19 @@
+story_id: "US-005"
+titulo_historia: "Como usuario con permiso de lectura sobre permissions (Admin o Editor) quiero ver la matriz de permisos por rol para entender qué puede hacer cada rol en el sistema"
+criterios_aceptacion:
+  escenarios_exito:
+    - "Admin o Editor abre la pantalla de matriz de permisos → ve una tabla con los 3 roles como columnas y los 4 recursos como filas, con las acciones C/R/U/D marcadas según la configuración vigente en base de datos."
+  validaciones_reglas:
+    - "La matriz refleja exactamente la configuración de permisos almacenada (fuente de verdad = base de datos, no valores fijos en el frontend)."
+  manejo_errores:
+    - "Si Viewer intenta acceder (directo por URL), se redirige o se muestra un error 403, igual que en US-002."
+  requisitos_ux:
+    - "Editor ve la matriz en modo solo lectura, sin toggles clicables."
+    - "Admin ve la matriz con los toggles habilitados, excepto en la columna del rol Admin (ver US-006: esa columna no es editable desde la UI)."
+  casos_edge: []
+validacion_smart:
+  specific: true
+  measurable: true
+  achievable: true
+  relevant: true
+  testable: true

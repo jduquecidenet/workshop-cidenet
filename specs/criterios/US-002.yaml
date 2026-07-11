@@ -1,0 +1,22 @@
+story_id: "US-002"
+titulo_historia: "Como Admin quiero ver una lista paginada de usuarios con búsqueda y filtros para encontrar rápido a quien busco"
+criterios_aceptacion:
+  escenarios_exito:
+    - "Admin entra a la tabla de usuarios, ve máximo 25 usuarios por página, busca por nombre o email, filtra por rol y por estado (activo/inactivo) → la tabla muestra solo los que cumplen los filtros."
+  validaciones_reglas:
+    - "La búsqueda por nombre/email es por coincidencia parcial (contiene el texto) e insensible a mayúsculas/minúsculas."
+  manejo_errores:
+    - "Si un filtro/búsqueda no arroja resultados, se muestra un estado vacío amigable (ej. 'no se encontraron usuarios')."
+    - "Si Viewer intenta acceder directo a la URL de la tabla, se redirige o se muestra un error 403 (acceso no autorizado)."
+  requisitos_ux:
+    - "Admin y Editor ven la tabla completa de usuarios; Editor no ve los botones de editar/eliminar por fila (solo lectura)."
+    - "Viewer no tiene acceso a esta pantalla en absoluto."
+  casos_edge:
+    - "Se pueden combinar búsqueda + filtro de rol + filtro de estado al mismo tiempo; se aplican todos juntos (AND)."
+    - "Si se pide una página que no existe (ej. página 99 cuando solo hay 3), el sistema lo maneja sin error (ej. muestra la última página válida o una lista vacía)."
+validacion_smart:
+  specific: true
+  measurable: true
+  achievable: true
+  relevant: true
+  testable: true
