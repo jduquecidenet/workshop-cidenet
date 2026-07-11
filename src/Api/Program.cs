@@ -1,7 +1,9 @@
 using Application.Abstractions;
+using Application.Auth;
 using Application.Users;
 using Infrastructure.Persistence;
 using Infrastructure.Security;
+using Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,9 +28,14 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 
 // Registro de la capa de aplicación e infraestructura del módulo de usuarios.
 builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
+builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddScoped<IUserRepository, EfUserRepository>();
 builder.Services.AddScoped<IRoleRepository, EfRoleRepository>();
+builder.Services.AddScoped<ISessionRepository, EfSessionRepository>();
 builder.Services.AddScoped<CreateUserService>();
+builder.Services.AddScoped<SessionService>();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<ChangePasswordService>();
 
 var app = builder.Build();
 

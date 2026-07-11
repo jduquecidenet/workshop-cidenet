@@ -16,6 +16,9 @@ public class EfUserRepository : IUserRepository
     public Task<User?> FindByEmailAsync(string normalizedEmail) =>
         _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Email == normalizedEmail);
 
+    public Task<User?> FindByIdAsync(Guid id) =>
+        _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == id);
+
     public async Task AddAsync(User user) => await _db.Users.AddAsync(user);
 
     public Task SaveChangesAsync() => _db.SaveChangesAsync();

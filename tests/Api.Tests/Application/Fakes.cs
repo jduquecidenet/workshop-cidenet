@@ -1,5 +1,6 @@
 using Application.Abstractions;
 using Domain.Roles;
+using Domain.Sessions;
 using Domain.Users;
 
 namespace Api.Tests.Application;
@@ -12,6 +13,12 @@ public class InMemoryUserRepository : IUserRepository
     public Task<User?> FindByEmailAsync(string normalizedEmail)
     {
         var user = Users.FirstOrDefault(u => u.Email == normalizedEmail);
+        return Task.FromResult(user);
+    }
+
+    public Task<User?> FindByIdAsync(Guid id)
+    {
+        var user = Users.FirstOrDefault(u => u.Id == id);
         return Task.FromResult(user);
     }
 
@@ -48,4 +55,46 @@ public class FakePasswordHasher : IPasswordHasher
     public string Hash(string password) => Prefix + password;
 
     public bool Verify(string password, string hash) => hash == Prefix + password;
+}
+
+/// <summary>Store de sesiones en memoria. Refleja la regla de sesión única a nivel de repositorio.</summary>
+public class InMemorySessionRepository : ISessionRepository
+{
+    public List<Session> Sessions { get; } = new();
+
+    public Task<Session?> FindByTokenAsync(Guid token) =>
+        Task.FromResult(Sessions.FirstOrDefault(s => s.Token == token));
+
+    public Task AddAsync(Session session)
+    {
+        Sessions.Add(session);
+        return Task.CompletedTask;
+    }
+
+    public Task RemoveByUserAsync(Guid userId)
+    {
+        Sessions.RemoveAll(s => s.UserId == userId);
+        return Task.CompletedTask;
+    }
+
+    public Task RemoveAsync(Guid token)
+    {
+        Sessions.RemoveAll(s => s.Token == token);
+        return Task.CompletedTask;
+    }
+
+    public Task SaveChangesAsync() => Task.CompletedTask;
+}
+
+/// <summary>Reloj controlable para testear la expiración por inactividad de forma determinista.</summary>
+public class FakeClock : IClock
+{
+    public FakeClock(DateTime now)
+    {
+        UtcNow = now;
+    }
+
+    public DateTime UtcNow { get; set; }
+
+    public void Advance(TimeSpan by) => UtcNow = UtcNow.Add(by);
 }
