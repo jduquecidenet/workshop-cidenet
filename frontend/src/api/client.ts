@@ -93,6 +93,94 @@ export async function changePassword(
   }
 }
 
+export interface PagedResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface ListUsersParams {
+  search?: string;
+  role?: string;
+  status?: string;
+  page?: number;
+}
+
+export interface CreateUserInput {
+  firstName: string;
+  secondName?: string | null;
+  lastName: string;
+  email: string;
+  password: string;
+  passwordConfirmation: string;
+  role: string;
+}
+
+export interface EditUserInput {
+  firstName: string;
+  secondName?: string | null;
+  lastName: string;
+  email: string;
+}
+
+export async function listUsers(params: ListUsersParams = {}): Promise<PagedResult<User>> {
+  const query = new URLSearchParams();
+  if (params.search) query.set("search", params.search);
+  if (params.role) query.set("role", params.role);
+  if (params.status) query.set("status", params.status);
+  if (params.page) query.set("page", String(params.page));
+
+  const suffix = query.toString() ? `?${query}` : "";
+  const response = await request(`/api/users${suffix}`);
+  if (!response.ok) {
+    throw await readError(response);
+  }
+  return response.json();
+}
+
+export async function createUser(input: CreateUserInput): Promise<User> {
+  const response = await request("/api/users", { method: "POST", body: JSON.stringify(input) });
+  if (!response.ok) {
+    throw await readError(response);
+  }
+  return response.json();
+}
+
+export async function updateUser(id: string, input: EditUserInput): Promise<User> {
+  const response = await request(`/api/users/${id}`, { method: "PUT", body: JSON.stringify(input) });
+  if (!response.ok) {
+    throw await readError(response);
+  }
+  return response.json();
+}
+
+export async function deleteUser(id: string): Promise<void> {
+  const response = await request(`/api/users/${id}`, { method: "DELETE" });
+  if (!response.ok) {
+    throw await readError(response);
+  }
+}
+
+export async function changeUserStatus(id: string, status: string): Promise<void> {
+  const response = await request(`/api/users/${id}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+  if (!response.ok) {
+    throw await readError(response);
+  }
+}
+
+export async function listRoles(): Promise<string[]> {
+  const response = await request("/api/roles");
+  if (!response.ok) {
+    throw await readError(response);
+  }
+  const roles = (await response.json()) as { name: string }[];
+  return roles.map((r) => r.name);
+}
+
 /// Detecta el estado de la sesión a partir de GET /api/me:
 /// 200 → autenticado; 403 → sesión válida pero con cambio de contraseña pendiente; resto → sin sesión.
 export async function fetchSession(): Promise<SessionResult> {
