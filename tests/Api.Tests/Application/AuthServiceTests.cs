@@ -20,7 +20,8 @@ public class AuthServiceTests
         var sessionRepo = new InMemorySessionRepository();
         var clock = new FakeClock(Now);
         var sessions = new SessionService(sessionRepo, clock);
-        var auth = new AuthService(users, hasher, sessions);
+        var throttle = new LoginThrottleService(new InMemoryLoginThrottleRepository(), clock);
+        var auth = new AuthService(users, hasher, sessions, throttle);
         return (auth, users, sessionRepo, sessions, hasher, clock);
     }
 

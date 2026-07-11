@@ -87,10 +87,14 @@
 
 ---
 
-## Iteración 10 — Monitoreo, bloqueo y reporte de auditoría
+## Iteración 10 — Monitoreo, bloqueo y reporte de auditoría ✅
 
 **Entregable:** Registro de accesos/autorizaciones fallidos; alerta + bloqueo temporal (5 fallos/5 min → 15 min); reporte `GET /api/audit-log` solo Admin con filtros por fecha y usuario.
 **Done-when:** tests de US-013-MON (registro, bloqueo tras umbral, acceso negado durante bloqueo, rehabilitación) y US-015-RPT (Admin ve reporte, filtros, Editor/Viewer 403) en verde.
+
+**✅ Verificado:** `dotnet test` 104/104 verde. `LoginThrottle` + `LoginThrottlePolicy` (5 fallos/5 min → bloqueo 15 min, ventana deslizante) + `LoginThrottleService`, integrado en `AuthService` (login bloqueado → 429 aunque la clave sea correcta; se reinicia al autenticar). Reporte: `IAuditQuery`/`EfAuditQuery` + `AuditReportService` + `GET /api/audit-log` **solo Admin** (Editor/Viewer→403, sin sesión→401), con filtros from/to/targetUserId. Migración `AddLoginThrottles`. Verificado end-to-end contra Docker (5 fallos → 429 durante bloqueo · reporte 200). _La "alerta" se materializa como el bloqueo observable + los intentos registrados; no hay notificación externa (INT: sin correo)._
+
+**🎉 Con esta iteración, el backend del MVP está completo** (auth + CRUD de usuarios + matriz de permisos + auditoría + monitoreo). Siguen las iteraciones de frontend (11-13) y operación (14, 💡).
 
 ---
 
