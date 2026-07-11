@@ -17,6 +17,9 @@ public interface IUserRepository
     Task<(IReadOnlyList<User> Items, int Total)> SearchAsync(
         string? search, RoleName? role, UserStatus? status, int page, int pageSize);
 
+    /// <summary>Cuenta los usuarios con rol Admin en estado activo (para proteger al último Admin).</summary>
+    Task<int> CountActiveAdminsAsync();
+
     Task AddAsync(User user);
 
     Task SaveChangesAsync();

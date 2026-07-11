@@ -42,6 +42,8 @@ builder.Services.AddScoped<IPermissionService, EfPermissionService>();
 builder.Services.AddScoped<CreateUserService>();
 builder.Services.AddScoped<ListUsersService>();
 builder.Services.AddScoped<EditUserService>();
+builder.Services.AddScoped<ChangeUserStatusService>();
+builder.Services.AddScoped<DeleteUserService>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ChangePasswordService>();

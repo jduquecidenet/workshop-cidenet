@@ -60,10 +60,12 @@
 
 ---
 
-## Iteración 7 — Estados de cuenta y eliminación (borrado lógico)
+## Iteración 7 — Estados de cuenta y eliminación (borrado lógico) ✅
 
-**Entregable:** `PATCH /api/users/{id}/status` y `DELETE /api/users/{id}` con borrado lógico; protección del último Admin (no eliminar ni inactivar), no auto-eliminación, corte de sesión al desactivar, idempotencia ante doble submit.
+**Entregable:** `PATCH /api/users/{id}/status` y `DELETE /api/users/{id}` con borrado lógico; protección del último Admin (no eliminar ni inactivar), no auto-eliminación, corte de sesión al desactivar, idempotencia ante doble submit. **Además** se completó `POST /api/users` (crear), que había quedado sin exponer.
 **Done-when:** tests de US-004 (borrado lógico, último Admin bloqueado, no auto-eliminación, doble submit) y la parte de US-003/US-008-USR sobre inactivar al último Admin y corte de sesión inmediato, en verde.
+
+**✅ Verificado:** `dotnet test` 74/74 verde. `ChangeUserStatusService` (protege al último Admin activo, corta sesión al inactivar — US-008) y `DeleteUserService` (borrado lógico, no auto-eliminación, no último Admin, idempotente); `User.Activate`, `IUserRepository.CountActiveAdminsAsync`; `BusinessRuleException`→409. Endpoints `POST /api/users`, `PATCH /api/users/{id}/status`, `DELETE /api/users/{id}` con autorización (Editor→403). Verificado end-to-end contra Docker (crear 201 · eliminar 204 · auto-eliminación 409 · corte de sesión al inactivar). **Nota:** el endpoint `POST /api/users` (US-001) se había diferido y quedado pendiente en la It. 6; aquí se completó — con esto la CRUD de usuarios por HTTP está entera (crear/listar/editar/estado/borrar). US-010 id↔sesión: la identidad del actor se toma de la sesión (no de un id del cliente), y se ejercita en la regla de no-auto-eliminación.
 
 ---
 

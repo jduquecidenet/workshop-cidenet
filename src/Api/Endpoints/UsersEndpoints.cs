@@ -39,6 +39,30 @@ public static class UsersEndpoints
             return Results.Ok(await listUsers.ListAsync(query));
         });
 
+        // US-001 — crear usuario (requiere permiso de creación sobre users).
+        app.MapPost("/api/users", async (
+            CreateUserCommand command,
+            ICurrentUser currentUser,
+            IPermissionService permissions,
+            CreateUserService createUser) =>
+        {
+            var denied = await EndpointAuthorization.CheckAsync(currentUser, permissions, Resource.Users, PermissionAction.Create);
+            if (denied is not null)
+            {
+                return denied;
+            }
+
+            try
+            {
+                var dto = await createUser.CreateAsync(command);
+                return Results.Created($"/api/users/{dto.Id}", dto);
+            }
+            catch (ValidationException ex)
+            {
+                return Results.Json(new { field = ex.Field, message = ex.Message }, statusCode: StatusCodes.Status400BadRequest);
+            }
+        });
+
         // US-003 — editar datos de un usuario (requiere permiso de actualización sobre users).
         app.MapPut("/api/users/{id:guid}", async (
             Guid id,
@@ -67,5 +91,73 @@ public static class UsersEndpoints
                 return Results.NotFound();
             }
         });
+
+        // US-003 (estado) / US-008 — cambiar el estado activo/inactivo (requiere users:Update).
+        app.MapPatch("/api/users/{id:guid}/status", async (
+            Guid id,
+            StatusChangeRequest request,
+            ICurrentUser currentUser,
+            IPermissionService permissions,
+            ChangeUserStatusService changeStatus) =>
+        {
+            var denied = await EndpointAuthorization.CheckAsync(currentUser, permissions, Resource.Users, PermissionAction.Update);
+            if (denied is not null)
+            {
+                return denied;
+            }
+
+            if (!Enum.TryParse<UserStatus>(request.Status, ignoreCase: true, out var status))
+            {
+                return Results.Json(new { field = "status", message = "Estado inválido." }, statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            try
+            {
+                await changeStatus.ChangeAsync(currentUser.UserId, id, status);
+                return Results.NoContent();
+            }
+            catch (ValidationException ex)
+            {
+                return Results.Json(new { field = ex.Field, message = ex.Message }, statusCode: StatusCodes.Status400BadRequest);
+            }
+            catch (BusinessRuleException ex)
+            {
+                return Results.Json(new { message = ex.Message }, statusCode: StatusCodes.Status409Conflict);
+            }
+            catch (NotFoundException)
+            {
+                return Results.NotFound();
+            }
+        });
+
+        // US-004 — borrado lógico (requiere users:Delete).
+        app.MapDelete("/api/users/{id:guid}", async (
+            Guid id,
+            ICurrentUser currentUser,
+            IPermissionService permissions,
+            DeleteUserService deleteUser) =>
+        {
+            var denied = await EndpointAuthorization.CheckAsync(currentUser, permissions, Resource.Users, PermissionAction.Delete);
+            if (denied is not null)
+            {
+                return denied;
+            }
+
+            try
+            {
+                await deleteUser.DeleteAsync(currentUser.UserId, id);
+                return Results.NoContent();
+            }
+            catch (BusinessRuleException ex)
+            {
+                return Results.Json(new { message = ex.Message }, statusCode: StatusCodes.Status409Conflict);
+            }
+            catch (NotFoundException)
+            {
+                return Results.NotFound();
+            }
+        });
     }
+
+    public record StatusChangeRequest(string Status);
 }
