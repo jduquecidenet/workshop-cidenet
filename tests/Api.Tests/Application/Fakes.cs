@@ -1,4 +1,5 @@
 using Application.Abstractions;
+using Domain.Auth;
 using Domain.Roles;
 using Domain.Sessions;
 using Domain.Users;
@@ -113,6 +114,23 @@ public class InMemorySessionRepository : ISessionRepository
     public Task RemoveAsync(Guid token)
     {
         Sessions.RemoveAll(s => s.Token == token);
+        return Task.CompletedTask;
+    }
+
+    public Task SaveChangesAsync() => Task.CompletedTask;
+}
+
+/// <summary>Store de throttle de login en memoria.</summary>
+public class InMemoryLoginThrottleRepository : ILoginThrottleRepository
+{
+    public List<LoginThrottle> Throttles { get; } = new();
+
+    public Task<LoginThrottle?> FindByKeyAsync(string key) =>
+        Task.FromResult(Throttles.FirstOrDefault(t => t.Key == key));
+
+    public Task AddAsync(LoginThrottle throttle)
+    {
+        Throttles.Add(throttle);
         return Task.CompletedTask;
     }
 

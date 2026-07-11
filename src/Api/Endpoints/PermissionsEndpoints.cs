@@ -1,5 +1,6 @@
 using Api.Security;
 using Application.Abstractions;
+using Application.Auditing;
 using Application.Common;
 using Application.Permissions;
 using Domain.Auditing;
@@ -78,6 +79,27 @@ public static class PermissionsEndpoints
 
             var roles = Enum.GetValues<RoleName>().Select(r => new { name = r.ToString() });
             return Results.Ok(roles);
+        });
+
+        // US-015 — reporte del log de auditoría (solo Admin).
+        app.MapGet("/api/audit-log", async (
+            DateTime? from,
+            DateTime? to,
+            Guid? targetUserId,
+            ICurrentUser currentUser,
+            AuditReportService report) =>
+        {
+            if (!currentUser.IsAuthenticated)
+            {
+                return Results.Unauthorized();
+            }
+
+            if (currentUser.Role != RoleName.Admin)
+            {
+                return Results.Json(new { message = "Solo un Admin puede consultar el log de auditoría." }, statusCode: StatusCodes.Status403Forbidden);
+            }
+
+            return Results.Ok(await report.GetAsync(from, to, targetUserId));
         });
     }
 }

@@ -19,7 +19,8 @@ public static class AuthEndpoints
             var result = await auth.LoginAsync(request.Email, request.Password);
             if (!result.Succeeded)
             {
-                return Results.Json(new { message = result.Error }, statusCode: StatusCodes.Status401Unauthorized);
+                var status = result.Locked ? StatusCodes.Status429TooManyRequests : StatusCodes.Status401Unauthorized;
+                return Results.Json(new { message = result.Error }, statusCode: status);
             }
 
             http.Response.Cookies.Append(SessionCookie.Name, result.SessionToken!.Value.ToString(), SessionCookie.Options());

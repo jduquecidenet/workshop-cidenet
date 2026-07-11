@@ -1,4 +1,5 @@
 using Domain.Auditing;
+using Domain.Auth;
 using Domain.Permissions;
 using Domain.Roles;
 using Domain.Sessions;
@@ -21,6 +22,7 @@ public class AppDbContext : DbContext
     public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<Session> Sessions => Set<Session>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+    public DbSet<LoginThrottle> LoginThrottles => Set<LoginThrottle>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -62,6 +64,12 @@ public class AppDbContext : DbContext
             audit.Property(a => a.Action).IsRequired().HasMaxLength(40);
             audit.HasIndex(a => a.Action);
             audit.HasIndex(a => a.Timestamp);
+        });
+
+        modelBuilder.Entity<LoginThrottle>(throttle =>
+        {
+            throttle.Property(t => t.Key).IsRequired().HasMaxLength(320);
+            throttle.HasIndex(t => t.Key).IsUnique();
         });
     }
 }
