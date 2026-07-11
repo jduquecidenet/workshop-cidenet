@@ -3,6 +3,7 @@ using Api.Security;
 using Application.Abstractions;
 using Application.Auditing;
 using Application.Auth;
+using Application.Maintenance;
 using Application.Permissions;
 using Application.Users;
 using Infrastructure.Persistence;
@@ -48,6 +49,8 @@ builder.Services.AddScoped<ILoginThrottleRepository, EfLoginThrottleRepository>(
 builder.Services.AddScoped<PermissionMatrixService>();
 builder.Services.AddScoped<LoginThrottleService>();
 builder.Services.AddScoped<AuditReportService>();
+builder.Services.AddScoped<IMaintenanceRepository, EfMaintenanceRepository>();
+builder.Services.AddScoped<RetentionService>();
 builder.Services.AddScoped<CreateUserService>();
 builder.Services.AddScoped<ListUsersService>();
 builder.Services.AddScoped<EditUserService>();

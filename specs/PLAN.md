@@ -125,10 +125,12 @@
 
 ---
 
-## Iteración 14 — Operación: retención y backups (💡)
+## Iteración 14 — Operación: retención y backups (💡) ✅
 
 **Entregable:** Rutina de retención (usuarios borrados se conservan; logs se purgan a 12 meses) y configuración de backups periódicos + restauración a punto en el tiempo.
 **Done-when:** tests de US-014-MNT (borrados se conservan, logs viejos se purgan) en verde; backup/restore documentado y verificado en el entorno de `docker compose`.
+
+**✅ Verificado:** `dotnet test` 106/106 verde. `RetentionService.PurgeExpiredAsync` + `RetentionPolicy` (12 meses) + `EfMaintenanceRepository`: purga logs > 12 meses y conserva usuarios borrados (tests con reloj determinista). Documentación en `OPERACION.md` (retención, backup con `pg_dump`, restauración con `pg_restore`, nota de point-in-time con WAL). Verificado en `docker compose`: `pg_dump` genera el backup y `pg_restore` recrea las 7 tablas. La rutina se dispara desde un job programado externo (sin temporizador dentro de la app, a propósito).
 
 <!--
 - Iteraciones 2-10: backend (modelo → reglas → endpoints). 11-13: frontend (login primero por ser la puerta de entrada, luego la pantalla más central: usuarios).
