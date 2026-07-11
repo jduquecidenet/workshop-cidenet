@@ -1,0 +1,25 @@
+story_id: "US-004"
+titulo_historia: "Como Admin quiero eliminar un usuario para revocar su acceso cuando ya no lo necesita"
+criterios_aceptacion:
+  escenarios_exito:
+    - "Admin hace click en 'Eliminar' en la fila de un usuario, se abre un modal de confirmación con su información (nombre, email, rol), Admin confirma explícitamente → el usuario pasa a estado 'borrado' (borrado lógico) y desaparece de la tabla de usuarios activos/inactivos."
+  validaciones_reglas:
+    - "No se puede eliminar el último usuario con rol Admin (regla del brief): el modal muestra una advertencia y bloquea la confirmación si el usuario a eliminar es el único Admin activo del sistema."
+    - "Un usuario no puede eliminar su propia cuenta (evita quedarse sin acceso a mitad de sesión y evita ambigüedad de sesión activa contra recurso eliminado)."
+  manejo_errores:
+    - "Si se intenta eliminar al último Admin, se muestra un mensaje de error específico explicando la razón del bloqueo (no un bloqueo silencioso)."
+    - "Si el usuario ya fue eliminado por otra sesión antes de confirmar, se muestra un error indicando que ya no existe."
+  requisitos_ux:
+    - "El modal de confirmación muestra la información del usuario y advertencias si aplica (ej. 'es el único Admin, no se puede eliminar')."
+    - "Requiere confirmación explícita: botón 'Eliminar' separado de 'Cancelar', sin acción destructiva por default."
+  casos_edge:
+    - "Doble click / doble submit en el botón de eliminar no debe duplicar la operación ni producir error (idempotencia)."
+    - "Intentar eliminar al usuario con el que se tiene la sesión iniciada cae en la misma regla de 'no eliminar la propia cuenta'."
+    - "El borrado es lógico (estado 'borrado'): el registro se conserva para permitir su reactivación futura (ver US-001) y para el historial/log. [gap AUD]"
+    - "La acción de borrado queda registrada en el log/historial de la tabla de usuarios: quién eliminó, a quién, y cuándo. [gap AUD]"
+validacion_smart:
+  specific: true
+  measurable: true
+  achievable: true
+  relevant: true
+  testable: true

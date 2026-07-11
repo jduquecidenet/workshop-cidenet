@@ -1,0 +1,21 @@
+story_id: "US-006"
+titulo_historia: "Como Admin quiero activar o desactivar un permiso individual de un rol para ajustar el alcance de ese rol sobre un recurso"
+criterios_aceptacion:
+  escenarios_exito:
+    - "Admin abre la matriz de permisos, hace click en un toggle de un permiso de Editor o Viewer (ej. Editor-reports-Delete), el cambio se guarda inmediatamente y se refleja en el acceso real de ese rol."
+  validaciones_reglas:
+    - "Un Admin no puede editar los permisos de su propio rol (Admin) — la columna Admin de la matriz no es editable desde la UI; los permisos de Admin se gestionan directamente por el equipo de desarrollo, fuera de la aplicación. Confirmado por el participante."
+    - "Solo se pueden editar permisos de los roles Editor y Viewer."
+  manejo_errores:
+    - "Si por algún medio (ej. manipulación directa de la request) se intenta modificar un permiso de la columna Admin, el backend lo rechaza con un error explícito (no solo el frontend lo oculta)."
+  requisitos_ux:
+    - "Los toggles de la columna Admin aparecen deshabilitados/no interactivos en la UI, para reforzar visualmente la regla."
+    - "El cambio de un toggle se refleja de inmediato (sin necesidad de un botón 'guardar' aparte), con confirmación visual (ej. toast de éxito)."
+  casos_edge:
+    - "Desactivar todos los permisos de un rol (ej. Viewer queda sin ningún R) es una configuración válida — el sistema no impide dejar un rol sin ningún permiso, salvo el propio Admin que no es editable."
+validacion_smart:
+  specific: true
+  measurable: true
+  achievable: true
+  relevant: true
+  testable: true

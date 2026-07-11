@@ -1,0 +1,109 @@
+# PLAN — Módulo de administración de usuarios, roles y permisos
+
+> Generado por `/plan` a partir de `specs/SPEC.md` y `features/*.feature`. Iteraciones pequeñas y verificables; cada una termina en un commit con tests en verde (el hook de pre-commit lo exige). Backend primero (modelo → reglas → endpoints), frontend después.
+>
+> **Cobertura verificada:** todas las historias del SPEC (US-001…US-019) tienen escenarios Gherkin. No hay historias huérfanas.
+
+---
+
+## Iteración 1 — Infraestructura y arranque
+
+**Entregable:** Stack levantado con `docker compose` (Postgres + API .NET + frontend React) y endpoint de salud.
+**Done-when:** `docker compose up --build` levanta db+api+frontend; `GET http://localhost:5000/health` responde `{"status":"ok"}` y `http://localhost:5173` carga.
+
+---
+
+## Iteración 2 — Modelo de dominio y esquema base
+
+**Entregable:** Entidades `User` (con estados activo/inactivo/borrado, rol, email, hash de contraseña, flag de cambio de contraseña pendiente), `Role` (catálogo fijo Admin/Editor/Viewer), `Permission` (por rol/recurso/acción) y el log de auditoría. Primera migración que crea el esquema. Seed idempotente del primer Admin (US-019-AUTH).
+**Done-when:** la migración aplica sobre la base vacía; los 3 roles y la matriz base existen; el seed crea un único Admin por defecto con cambio de contraseña pendiente; tests de US-019 (seed crea Admin / seed idempotente) en verde.
+
+---
+
+## Iteración 3 — Hashing y creación de usuario (reglas de negocio)
+
+**Entregable:** Servicio de creación de usuario con todas sus validaciones: email único normalizado (trim + minúsculas, case-insensitive), dominio `@cidenet.com.co`, contraseña mín. 8 + fortaleza "Seguro" hasheada, rol obligatorio, sin caracteres especiales, y reactivación de un email en estado "borrado".
+**Done-when:** tests de US-001 en verde (camino feliz + negativos: dominio, duplicado activo/inactivo, sin rol, contraseñas no coinciden, reglas de contraseña, reactivación de borrado, unicidad case-insensitive) y US-009-SEC (hash almacenado, nunca en respuesta).
+
+---
+
+## Iteración 4 — Autenticación: login, sesión y logout
+
+**Entregable:** Endpoints `/api/auth/login`, `/api/auth/logout` y `/api/me/change-password`. Sesión por cookie con expiración por inactividad (15 min), sesión única (nuevo login invalida la anterior), mensaje genérico ante error, corte de acceso para inactivo/borrado, cambio de contraseña forzado para credenciales temporales.
+**Done-when:** tests de US-017-AUTH (login ok, credenciales inválidas con mensaje genérico, inactivo/borrado sin acceso, expiración por inactividad, sesión única, cambio forzado y su no-bypass, logout) y US-008-USR (usuario inactivo no autentica) en verde.
+
+---
+
+## Iteración 5 — Autorización server-side y protección de identidad
+
+**Entregable:** Middleware/policies que validan rol por acción en el servidor; identidad tomada de sesión + id de la petición que deben coincidir; rechazo 403 de acciones no autorizadas independientemente de la UI.
+**Done-when:** tests de US-010-SEC en verde (petición sin sesión rechazada, sesión expirada rechazada, Editor haciendo acción de Admin → 403, id que no coincide con la sesión → rechazo).
+
+---
+
+## Iteración 6 — Listar/buscar usuarios y edición
+
+**Entregable:** `GET /api/users` (paginado 25, búsqueda parcial case-insensitive, filtros combinables de rol y estado, visibilidad por rol) y `PUT /api/users/{id}` (edición sin rol ni contraseña, unicidad de email excluyendo el propio registro, 403 para Editor/Viewer).
+**Done-when:** tests de US-002 (paginación, búsqueda, filtros combinados, estado vacío, página inexistente, Editor solo lectura, Viewer 403) y US-003 (editar, rol no editable, email duplicado, usuario eliminado en paralelo) en verde.
+
+---
+
+## Iteración 7 — Estados de cuenta y eliminación (borrado lógico)
+
+**Entregable:** `PATCH /api/users/{id}/status` y `DELETE /api/users/{id}` con borrado lógico; protección del último Admin (no eliminar ni inactivar), no auto-eliminación, corte de sesión al desactivar, idempotencia ante doble submit.
+**Done-when:** tests de US-004 (borrado lógico, último Admin bloqueado, no auto-eliminación, doble submit) y la parte de US-003/US-008-USR sobre inactivar al último Admin y corte de sesión inmediato, en verde.
+
+---
+
+## Iteración 8 — Perfil propio y reseteo de contraseña por Admin
+
+**Entregable:** `GET/PUT /api/me` (autoedición unificada para los 3 roles, sin rol ni estado) y `POST /api/users/{id}/reset-password` (temporal + cambio obligatorio, no a sí mismo, fortaleza válida, registro en log).
+**Done-when:** tests de US-007 (editar propio perfil, cambiar contraseña, no cambiar rol/estado, email duplicado) y US-018-AUTH (reseteo por Admin, fortaleza, no a sí mismo) en verde.
+
+---
+
+## Iteración 9 — Matriz de permisos (ver y editar) con auditoría
+
+**Entregable:** `GET /api/permissions` y `PUT /api/permissions`; columna Admin no editable (UI + backend), solo Editor/Viewer editables, dejar rol sin permisos permitido, roles inmutables (US-012-AUD), y log inmutable de cambios sobre usuarios (US-011-AUD).
+**Done-when:** tests de US-005 (ver por rol, Viewer 403), US-006 (editar permiso, columna Admin bloqueada UI y backend, rol sin permisos válido), US-011-AUD (log de cada acción, log inmutable) y US-012-AUD (no crear/eliminar roles) en verde.
+
+---
+
+## Iteración 10 — Monitoreo, bloqueo y reporte de auditoría
+
+**Entregable:** Registro de accesos/autorizaciones fallidos; alerta + bloqueo temporal (5 fallos/5 min → 15 min); reporte `GET /api/audit-log` solo Admin con filtros por fecha y usuario.
+**Done-when:** tests de US-013-MON (registro, bloqueo tras umbral, acceso negado durante bloqueo, rehabilitación) y US-015-RPT (Admin ve reporte, filtros, Editor/Viewer 403) en verde.
+
+---
+
+## Iteración 11 — Frontend: login y shell autenticado
+
+**Entregable:** Pantalla de login (mensaje genérico, cambio forzado de contraseña temporal), manejo de sesión/expiración y logout, layout base con navegación según rol.
+**Done-when:** tests de componente (Vitest) del login y del flujo de cambio forzado pasando; login real contra el API funciona end-to-end.
+
+---
+
+## Iteración 12 — Frontend: tabla de usuarios y formulario crear/editar
+
+**Entregable:** Tabla paginada con búsqueda/filtros y acciones por rol; formulario de creación/edición con validaciones visibles, contraseña enmascarada con "ver mientras se presiona", indicador de fortaleza, confirmación; modal de confirmación de eliminación con advertencias.
+**Done-when:** tests de componente de la tabla (paginación, filtros, visibilidad por rol) y del formulario (validaciones, toasts) en verde; CRUD funciona contra el API.
+
+---
+
+## Iteración 13 — Frontend: matriz de permisos, mi perfil y reporte de auditoría
+
+**Entregable:** Matriz de permisos con toggles (columna Admin deshabilitada, Editor solo lectura); pantalla "Mi perfil"; reporte de auditoría con filtros (solo Admin).
+**Done-when:** tests de componente de la matriz (toggles según rol), perfil y reporte en verde; pantallas funcionan contra el API.
+
+---
+
+## Iteración 14 — Operación: retención y backups (💡)
+
+**Entregable:** Rutina de retención (usuarios borrados se conservan; logs se purgan a 12 meses) y configuración de backups periódicos + restauración a punto en el tiempo.
+**Done-when:** tests de US-014-MNT (borrados se conservan, logs viejos se purgan) en verde; backup/restore documentado y verificado en el entorno de `docker compose`.
+
+<!--
+- Iteraciones 2-10: backend (modelo → reglas → endpoints). 11-13: frontend (login primero por ser la puerta de entrada, luego la pantalla más central: usuarios).
+- La 14 es en gran parte infra/operación (clasificada 💡 en el discovery); puede recortarse si el tiempo del taller aprieta.
+- No avanzar de iteración sin el Done-when anterior cumplido y commiteado.
+-->

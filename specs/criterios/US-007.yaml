@@ -1,0 +1,22 @@
+story_id: "US-007"
+titulo_historia: "Como Editor o Viewer quiero actualizar mi propio perfil (nombre, email, contraseña) para mantener mis datos al día"
+criterios_aceptacion:
+  escenarios_exito:
+    - "Editor o Viewer abre 'Mi perfil', edita nombre, segundo nombre, apellido y/o email, opcionalmente cambia su contraseña, guarda → los cambios quedan reflejados y, si cambió la contraseña, debe usarla en el próximo login."
+  validaciones_reglas:
+    - "Aplican las mismas validaciones de formato que en US-001: sin caracteres especiales, email válido con dominio @cidenet.com.co, unicidad de email excluyendo el propio registro."
+    - "El campo de rol no aparece en esta pantalla en absoluto (ni de solo lectura ambigua) — el rol es inmutable para todos, ver US-001."
+    - "El estado (activo/inactivo) no es editable desde el propio perfil — solo un Admin lo cambia (vía US-003)."
+    - "Si cambia la contraseña, aplica la misma regla de confirmación (doble campo) e indicador de fortaleza mínimo 'Seguro' que en US-001."
+  manejo_errores:
+    - "Mismo patrón que US-001: mensaje específico por campo + toast no invasivo de error general."
+  requisitos_ux:
+    - "Admin también usa esta misma pantalla para editar su propio perfil (ver nota en US-003), manteniendo un único flujo de autoedición para los 3 roles."
+  casos_edge:
+    - "Cambiar el propio email a uno ya usado por otro usuario se bloquea igual que en creación/edición (unicidad global)."
+validacion_smart:
+  specific: true
+  measurable: true
+  achievable: true
+  relevant: true
+  testable: true

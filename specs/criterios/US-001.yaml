@@ -1,0 +1,34 @@
+story_id: "US-001"
+titulo_historia: "Como Admin quiero crear usuarios para que tengan acceso al sistema controlado"
+criterios_aceptacion:
+  escenarios_exito:
+    - "Admin abre el formulario de creación, llena nombre, email y contraseña, selecciona un rol (Admin/Editor/Viewer), guarda → el usuario queda creado y aparece en la tabla de usuarios con estado activo por defecto."
+  validaciones_reglas:
+    - "Ningún campo del formulario acepta caracteres especiales."
+    - "Los campos numéricos solo aceptan números."
+    - "Las fechas (si aplica algún campo de fecha) van en formato dd/mm/aaaa."
+    - "El formulario debe llenarse completo, excepto 'segundo nombre' que es opcional (implica que el nombre se descompone en primer nombre, segundo nombre opcional y apellido(s))."
+    - "La contraseña se ingresa dos veces (campo de confirmación) y ambos valores deben coincidir."
+    - "La contraseña tiene un indicador de fortaleza; el formulario solo es válido si el indicador marca 'Seguro' o superior."
+    - "La contraseña debe tener mínimo 8 caracteres."
+    - "El email debe tener formato válido de correo."
+    - "El email solo se acepta con dominio @cidenet.com.co (validación de dominio)."
+    - "El email debe ser único entre todos los usuarios."
+    - "El rol es obligatorio — no se puede crear un usuario sin rol."
+    - "El email se normaliza antes de guardar: se recortan espacios y se convierte a minúsculas. La unicidad se valida en minúsculas, de modo que 'Juan.Perez@...' y 'juan.perez@...' son el mismo correo. [gap AUD]"
+  manejo_errores:
+    - "Cada error de validación (email duplicado, dominio inválido, contraseña débil, campo obligatorio vacío, etc.) muestra un mensaje específico junto al campo que falló."
+    - "Además del mensaje por campo, se muestra un toast no invasivo notificando que hubo un error general en el formulario."
+  requisitos_ux:
+    - "La contraseña se muestra enmascarada (un '*' por carácter) con un botón para revelarla en texto plano solo mientras se mantiene presionado."
+  casos_edge:
+    - "El selector de rol se llena desde la lista fija de roles del sistema (Admin/Editor/Viewer); no es posible enviar un rol que no exista en esa lista."
+    - "Si dos Admins intentan crear un usuario con el mismo email al mismo tiempo, solo el primero que se guarde tiene éxito; el segundo recibe el error de email duplicado."
+    - "Crear con un email que ya existe depende del estado del registro existente: si está activo o inactivo → error de email duplicado; si está en estado 'borrado' → se reactiva ese registro (se actualiza su información y su rol con los datos del formulario, y pasa a estado activo). [gap AUD]"
+    - "La reactivación y actualización de un usuario previamente borrado queda registrada en el log/historial de la tabla de usuarios. [gap AUD]"
+validacion_smart:
+  specific: true
+  measurable: true
+  achievable: true
+  relevant: true
+  testable: true
