@@ -31,6 +31,16 @@ public class Permission : Entity
         CanDelete = canDelete;
     }
 
+    /// <summary>Indica si este permiso habilita la acción indicada.</summary>
+    public bool IsAllowed(PermissionAction action) => action switch
+    {
+        PermissionAction.Create => CanCreate,
+        PermissionAction.Read => CanRead,
+        PermissionAction.Update => CanUpdate,
+        PermissionAction.Delete => CanDelete,
+        _ => false,
+    };
+
     /// <summary>Permiso con las 4 acciones activas (CRUD completo).</summary>
     public static Permission Crud(RoleName role, Resource resource) =>
         new(role, resource, true, true, true, true);

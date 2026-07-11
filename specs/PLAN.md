@@ -40,10 +40,14 @@
 
 ---
 
-## Iteración 5 — Autorización server-side y protección de identidad
+## Iteración 5 — Autenticación HTTP y autorización server-side ✅
 
-**Entregable:** Middleware/policies que validan rol por acción en el servidor; identidad tomada de sesión + id de la petición que deben coincidir; rechazo 403 de acciones no autorizadas independientemente de la UI.
+**Entregable:** Middleware de sesión (cookie), gate de cambio de contraseña obligatorio, endpoints de auth (login/logout/change-password/me) y el servicio de autorización por permiso basado en la matriz. Identidad tomada de la cookie de sesión; rechazo 403/401 server-side independiente de la UI.
 **Done-when:** tests de US-010-SEC en verde (petición sin sesión rechazada, sesión expirada rechazada, Editor haciendo acción de Admin → 403, id que no coincide con la sesión → rechazo).
+
+**✅ Verificado:** `dotnet test` 53/53 verde (incluye 9 tests de integración WebApplicationFactory). Implementado: `SessionAuthenticationMiddleware` (valida cookie `sid`, expiración por inactividad), `ForcedPasswordChangeMiddleware` (gate US-017), endpoints `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/me` · `POST /api/me/change-password`, `ICurrentUser`, `EfPermissionService` (autorización por rol/recurso/acción según la matriz). Verificado end-to-end contra Docker (401 sin sesión, 200 login, 403 gate, 204 cambio, 200 tras cambio). Enums serializados como texto.
+
+**Cobertura de US-010:** "petición sin sesión" y "sesión expirada" → tests HTTP aquí. "Autorización por rol" (Editor acción de Admin → 403) → cubierta a nivel de servicio (`PermissionServiceTests` sobre la matriz); su ejercicio HTTP completo (403 en un endpoint real) llega con los endpoints de usuarios: listado/creación (It. 6) y borrado + coincidencia de id de la petición con la sesión (It. 7).
 
 ---
 

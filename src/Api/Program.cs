@@ -1,3 +1,5 @@
+using Api.Endpoints;
+using Api.Security;
 using Application.Abstractions;
 using Application.Auth;
 using Application.Users;
@@ -9,6 +11,10 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+
+// Serializa los enums como texto (ej. "Admin", "Active") en vez de números.
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 
 const string FrontendCorsPolicy = "frontend";
 builder.Services.AddCors(options =>
@@ -32,10 +38,15 @@ builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddScoped<IUserRepository, EfUserRepository>();
 builder.Services.AddScoped<IRoleRepository, EfRoleRepository>();
 builder.Services.AddScoped<ISessionRepository, EfSessionRepository>();
+builder.Services.AddScoped<IPermissionService, EfPermissionService>();
 builder.Services.AddScoped<CreateUserService>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ChangePasswordService>();
+
+// Usuario autenticado de la petición (scoped): lo puebla el middleware de sesión.
+builder.Services.AddScoped<CurrentUser>();
+builder.Services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUser>());
 
 var app = builder.Build();
 
@@ -46,8 +57,14 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors(FrontendCorsPolicy);
 
+// Autenticación por cookie de sesión + gate de cambio de contraseña obligatorio.
+app.UseMiddleware<SessionAuthenticationMiddleware>();
+app.UseMiddleware<ForcedPasswordChangeMiddleware>();
+
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
     .WithName("HealthCheck");
+
+app.MapAuthEndpoints();
 
 // Aplica la migración y siembra los datos de referencia (roles, matriz de permisos
 // base y el primer Admin) al arrancar. En entorno de test no se toca la base real.
