@@ -97,6 +97,17 @@ public class User : Entity
         Touch();
     }
 
+    /// <summary>
+    /// Asigna una contraseña temporal (reseteo por Admin, US-018): deja el flag de cambio
+    /// obligatorio activo para forzar el cambio en el próximo login.
+    /// </summary>
+    public void ResetPassword(string temporaryPasswordHash)
+    {
+        PasswordHash = temporaryPasswordHash;
+        MustChangePassword = true;
+        Touch();
+    }
+
     public void Activate()
     {
         Status = UserStatus.Active;

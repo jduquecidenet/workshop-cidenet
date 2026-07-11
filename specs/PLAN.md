@@ -69,10 +69,12 @@
 
 ---
 
-## Iteración 8 — Perfil propio y reseteo de contraseña por Admin
+## Iteración 8 — Perfil propio y reseteo de contraseña por Admin ✅
 
 **Entregable:** `GET/PUT /api/me` (autoedición unificada para los 3 roles, sin rol ni estado) y `POST /api/users/{id}/reset-password` (temporal + cambio obligatorio, no a sí mismo, fortaleza válida, registro en log).
 **Done-when:** tests de US-007 (editar propio perfil, cambiar contraseña, no cambiar rol/estado, email duplicado) y US-018-AUTH (reseteo por Admin, fortaleza, no a sí mismo) en verde.
+
+**✅ Verificado:** `dotnet test` 82/82 verde. `PUT /api/me` (autoedición reutilizando `EditUserService` con el id de la sesión, sin requerir permiso de matriz; el rol/estado no son editables por diseño del comando). `ResetPasswordService` + `POST /api/users/{id}/reset-password`: contraseña temporal con `MustChangePassword=true`, no aplica a la propia cuenta (409), valida fortaleza (400), corta la sesión del usuario. `User.ResetPassword`. Verificado end-to-end contra Docker (perfil 200 · reset 204 · login con temporal → mustChangePassword true). _El registro en el log de auditoría del reseteo se añade en la It. 9 (cuando entra US-011-AUD)._
 
 ---
 
