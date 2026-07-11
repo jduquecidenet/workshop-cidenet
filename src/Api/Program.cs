@@ -44,6 +44,7 @@ builder.Services.AddScoped<ListUsersService>();
 builder.Services.AddScoped<EditUserService>();
 builder.Services.AddScoped<ChangeUserStatusService>();
 builder.Services.AddScoped<DeleteUserService>();
+builder.Services.AddScoped<ResetPasswordService>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ChangePasswordService>();

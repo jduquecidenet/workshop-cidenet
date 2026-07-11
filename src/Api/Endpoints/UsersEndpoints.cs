@@ -130,6 +130,39 @@ public static class UsersEndpoints
             }
         });
 
+        // US-018 — reseteo de contraseña por Admin (requiere users:Update).
+        app.MapPost("/api/users/{id:guid}/reset-password", async (
+            Guid id,
+            ResetPasswordRequest request,
+            ICurrentUser currentUser,
+            IPermissionService permissions,
+            ResetPasswordService resetPassword) =>
+        {
+            var denied = await EndpointAuthorization.CheckAsync(currentUser, permissions, Resource.Users, PermissionAction.Update);
+            if (denied is not null)
+            {
+                return denied;
+            }
+
+            try
+            {
+                await resetPassword.ResetAsync(currentUser.UserId, id, request.TemporaryPassword);
+                return Results.NoContent();
+            }
+            catch (ValidationException ex)
+            {
+                return Results.Json(new { field = ex.Field, message = ex.Message }, statusCode: StatusCodes.Status400BadRequest);
+            }
+            catch (BusinessRuleException ex)
+            {
+                return Results.Json(new { message = ex.Message }, statusCode: StatusCodes.Status409Conflict);
+            }
+            catch (NotFoundException)
+            {
+                return Results.NotFound();
+            }
+        });
+
         // US-004 — borrado lógico (requiere users:Delete).
         app.MapDelete("/api/users/{id:guid}", async (
             Guid id,
@@ -160,4 +193,6 @@ public static class UsersEndpoints
     }
 
     public record StatusChangeRequest(string Status);
+
+    public record ResetPasswordRequest(string TemporaryPassword);
 }

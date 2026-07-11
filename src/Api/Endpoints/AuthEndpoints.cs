@@ -49,6 +49,29 @@ public static class AuthEndpoints
             return user is null ? Results.Unauthorized() : Results.Ok(UserDto.From(user));
         });
 
+        app.MapPut("/api/me", async (EditUserCommand command, ICurrentUser currentUser, EditUserService editUser) =>
+        {
+            if (!currentUser.IsAuthenticated)
+            {
+                return Results.Unauthorized();
+            }
+
+            try
+            {
+                // Editar el propio perfil: no requiere permiso sobre 'users' (es su propia cuenta).
+                var dto = await editUser.EditAsync(currentUser.UserId, command);
+                return Results.Ok(dto);
+            }
+            catch (ValidationException ex)
+            {
+                return Results.Json(new { field = ex.Field, message = ex.Message }, statusCode: StatusCodes.Status400BadRequest);
+            }
+            catch (NotFoundException)
+            {
+                return Results.Unauthorized();
+            }
+        });
+
         app.MapPost("/api/me/change-password", async (ChangePasswordRequest request, ICurrentUser currentUser, ChangePasswordService changePassword) =>
         {
             if (!currentUser.IsAuthenticated)
