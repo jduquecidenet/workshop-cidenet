@@ -107,10 +107,12 @@
 
 ---
 
-## Iteración 12 — Frontend: tabla de usuarios y formulario crear/editar
+## Iteración 12 — Frontend: tabla de usuarios y formulario crear/editar ✅
 
 **Entregable:** Tabla paginada con búsqueda/filtros y acciones por rol; formulario de creación/edición con validaciones visibles, contraseña enmascarada con "ver mientras se presiona", indicador de fortaleza, confirmación; modal de confirmación de eliminación con advertencias.
 **Done-when:** tests de componente de la tabla (paginación, filtros, visibilidad por rol) y del formulario (validaciones, toasts) en verde; CRUD funciona contra el API.
+
+**✅ Verificado:** `npm test` 12/12 verde + `npm run build` OK. Cliente API extendido (`listUsers`/`createUser`/`updateUser`/`deleteUser`/`changeUserStatus`/`listRoles`). `UsersPage` (tabla, búsqueda, filtros rol/estado, paginación, acciones por rol — Admin gestiona, Editor solo lectura), `UserFormModal` (crear/editar; contraseña con ver-mientras-se-presiona + indicador de fortaleza + confirmación + selector de rol solo al crear; errores del API), `DeleteUserModal` (confirmación explícita con datos y mensaje de regla, ej. último Admin). Conectada al `AppShell`. Verificado end-to-end contra Docker (tabla consume `GET /api/users` vía proxy con sesión → 200).
 
 ---
 
