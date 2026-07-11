@@ -57,6 +57,9 @@ public class EfUserRepository : IUserRepository
         return (items, total);
     }
 
+    public Task<int> CountActiveAdminsAsync() =>
+        _db.Users.CountAsync(u => u.Status == UserStatus.Active && u.Role.Name == RoleName.Admin);
+
     public async Task AddAsync(User user) => await _db.Users.AddAsync(user);
 
     public Task SaveChangesAsync() => _db.SaveChangesAsync();

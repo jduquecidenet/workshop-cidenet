@@ -52,6 +52,9 @@ public class InMemoryUserRepository : IUserRepository
         return Task.FromResult(((IReadOnlyList<User>)items, ordered.Count));
     }
 
+    public Task<int> CountActiveAdminsAsync() =>
+        Task.FromResult(Users.Count(u => u.Status == UserStatus.Active && u.Role.Name == RoleName.Admin));
+
     public Task AddAsync(User user)
     {
         Users.Add(user);

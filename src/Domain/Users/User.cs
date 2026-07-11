@@ -97,6 +97,12 @@ public class User : Entity
         Touch();
     }
 
+    public void Activate()
+    {
+        Status = UserStatus.Active;
+        Touch();
+    }
+
     public void Deactivate()
     {
         Status = UserStatus.Inactive;
