@@ -22,6 +22,36 @@ public class InMemoryUserRepository : IUserRepository
         return Task.FromResult(user);
     }
 
+    public Task<(IReadOnlyList<User> Items, int Total)> SearchAsync(
+        string? search, RoleName? role, UserStatus? status, int page, int pageSize)
+    {
+        IEnumerable<User> query = Users.Where(u => u.Status != UserStatus.Deleted);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(u =>
+                u.Email.ToLower().Contains(term)
+                || u.FirstName.ToLower().Contains(term)
+                || (u.SecondName != null && u.SecondName.ToLower().Contains(term))
+                || u.LastName.ToLower().Contains(term));
+        }
+
+        if (role.HasValue)
+        {
+            query = query.Where(u => u.Role.Name == role.Value);
+        }
+
+        if (status.HasValue)
+        {
+            query = query.Where(u => u.Status == status.Value);
+        }
+
+        var ordered = query.OrderBy(u => u.Email).ToList();
+        var items = ordered.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+        return Task.FromResult(((IReadOnlyList<User>)items, ordered.Count));
+    }
+
     public Task AddAsync(User user)
     {
         Users.Add(user);

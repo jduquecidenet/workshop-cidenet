@@ -51,10 +51,12 @@
 
 ---
 
-## Iteración 6 — Listar/buscar usuarios y edición
+## Iteración 6 — Listar/buscar usuarios y edición ✅
 
 **Entregable:** `GET /api/users` (paginado 25, búsqueda parcial case-insensitive, filtros combinables de rol y estado, visibilidad por rol) y `PUT /api/users/{id}` (edición sin rol ni contraseña, unicidad de email excluyendo el propio registro, 403 para Editor/Viewer).
 **Done-when:** tests de US-002 (paginación, búsqueda, filtros combinados, estado vacío, página inexistente, Editor solo lectura, Viewer 403) y US-003 (editar, rol no editable, email duplicado, usuario eliminado en paralelo) en verde.
+
+**✅ Verificado:** `dotnet test` 64/64 verde (10 tests de integración nuevos). `ListUsersService` (paginado 25, búsqueda CI, filtros combinables) + `EditUserService` (nombres/email, rol inmutable, unicidad excluyendo el propio, 404 si no existe); `EfUserRepository.SearchAsync`; endpoints `GET /api/users` y `PUT /api/users/{id}` con autorización server-side real (`EndpointAuthorization`): **Viewer→403 al listar, Editor→403 al editar** (cierra la parte HTTP de US-010). Verificado end-to-end contra Docker. _La "coincidencia de id petición↔sesión" se ejercita en la It. 7 (borrado / acciones sobre el propio usuario)._
 
 ---
 

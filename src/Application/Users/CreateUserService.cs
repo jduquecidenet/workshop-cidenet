@@ -25,13 +25,13 @@ public class CreateUserService
 
     public async Task<UserDto> CreateAsync(CreateUserCommand command)
     {
-        ValidateNames(command);
+        UserFieldValidation.ValidateNames(command.FirstName, command.SecondName, command.LastName);
 
         var role = await ResolveRoleAsync(command.Role);
         ValidatePasswordConfirmation(command);
         ValidatePasswordPolicy(command.Password);
 
-        var email = ValidateAndNormalizeEmail(command.Email);
+        var email = UserFieldValidation.ValidateAndNormalizeEmail(command.Email);
 
         var existing = await _users.FindByEmailAsync(email);
         var passwordHash = _hasher.Hash(command.Password);
@@ -43,7 +43,7 @@ public class CreateUserService
                 throw new ValidationException("email", "Ya existe un usuario con este email.");
             }
 
-            existing.Reactivate(command.FirstName.Trim(), NormalizeSecondName(command.SecondName), command.LastName.Trim(), passwordHash, role);
+            existing.Reactivate(command.FirstName.Trim(), UserFieldValidation.NormalizeSecondName(command.SecondName), command.LastName.Trim(), passwordHash, role);
             await _users.SaveChangesAsync();
             return UserDto.From(existing);
         }
@@ -53,30 +53,12 @@ public class CreateUserService
             passwordHash,
             role,
             command.FirstName.Trim(),
-            NormalizeSecondName(command.SecondName),
+            UserFieldValidation.NormalizeSecondName(command.SecondName),
             command.LastName.Trim());
 
         await _users.AddAsync(user);
         await _users.SaveChangesAsync();
         return UserDto.From(user);
-    }
-
-    private static void ValidateNames(CreateUserCommand command)
-    {
-        if (!NameRules.IsValid(command.FirstName))
-        {
-            throw new ValidationException("firstName", "El nombre no es válido: no se permiten caracteres especiales.");
-        }
-
-        if (!NameRules.IsValid(command.LastName))
-        {
-            throw new ValidationException("lastName", "El apellido no es válido: no se permiten caracteres especiales.");
-        }
-
-        if (!string.IsNullOrWhiteSpace(command.SecondName) && !NameRules.IsValid(command.SecondName))
-        {
-            throw new ValidationException("secondName", "El segundo nombre no es válido: no se permiten caracteres especiales.");
-        }
     }
 
     private async Task<Role> ResolveRoleAsync(RoleName? roleName)
@@ -116,23 +98,4 @@ public class CreateUserService
         }
     }
 
-    private static string ValidateAndNormalizeEmail(string rawEmail)
-    {
-        var normalized = User.NormalizeEmail(rawEmail);
-
-        if (!EmailRules.IsValidFormat(normalized))
-        {
-            throw new ValidationException("email", "El email no tiene un formato válido.");
-        }
-
-        if (!EmailRules.HasAllowedDomain(normalized))
-        {
-            throw new ValidationException("email", $"El email debe pertenecer al dominio @{EmailRules.AllowedDomain}.");
-        }
-
-        return normalized;
-    }
-
-    private static string? NormalizeSecondName(string? secondName) =>
-        string.IsNullOrWhiteSpace(secondName) ? null : secondName.Trim();
 }
