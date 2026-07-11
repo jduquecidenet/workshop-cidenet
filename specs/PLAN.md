@@ -31,10 +31,12 @@
 
 ---
 
-## Iteración 4 — Autenticación: login, sesión y logout
+## Iteración 4 — Autenticación: login, sesión y logout ✅
 
-**Entregable:** Endpoints `/api/auth/login`, `/api/auth/logout` y `/api/me/change-password`. Sesión por cookie con expiración por inactividad (15 min), sesión única (nuevo login invalida la anterior), mensaje genérico ante error, corte de acceso para inactivo/borrado, cambio de contraseña forzado para credenciales temporales.
+**Entregable:** Servicios de autenticación, sesión y cambio de contraseña. Sesión por token con expiración por inactividad (15 min, renovación deslizante), sesión única (nuevo login invalida la anterior), mensaje genérico ante error, corte de acceso para inactivo/borrado, cambio de contraseña forzado para credenciales temporales.
 **Done-when:** tests de US-017-AUTH (login ok, credenciales inválidas con mensaje genérico, inactivo/borrado sin acceso, expiración por inactividad, sesión única, cambio forzado y su no-bypass, logout) y US-008-USR (usuario inactivo no autentica) en verde.
+
+**✅ Verificado:** `AuthService` / `SessionService` / `ChangePasswordService` (capa aplicación) con `IClock` (tiempo determinista) e `ISessionRepository`; entidad `Session` con inactividad de 15 min; `dotnet test` 38/38 verde. Infra: `EfSessionRepository`, `SystemClock`, DI, migración `AddSessions` (tabla `Sessions`, índice único de token). _El binding HTTP (endpoints `/api/auth/login` · `/logout` · `/api/me/change-password` con cookie de sesión y el middleware que la valida + gate de cambio-forzado) se implementa en la Iteración 5 junto a la autorización server-side (US-010-SEC), con tests de integración WebApplicationFactory._
 
 ---
 

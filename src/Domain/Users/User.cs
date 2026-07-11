@@ -79,6 +79,14 @@ public class User : Entity
         Touch();
     }
 
+    /// <summary>Cambia la contraseña y limpia el flag de cambio obligatorio (US-017-AUTH).</summary>
+    public void ChangePassword(string newPasswordHash)
+    {
+        PasswordHash = newPasswordHash;
+        MustChangePassword = false;
+        Touch();
+    }
+
     public void Deactivate()
     {
         Status = UserStatus.Inactive;

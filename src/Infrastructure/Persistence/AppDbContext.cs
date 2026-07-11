@@ -1,5 +1,6 @@
 using Domain.Permissions;
 using Domain.Roles;
+using Domain.Sessions;
 using Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,6 +18,7 @@ public class AppDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<Permission> Permissions => Set<Permission>();
+    public DbSet<Session> Sessions => Set<Session>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -45,6 +47,12 @@ public class AppDbContext : DbContext
             permission.Property(p => p.Role).HasConversion<string>().HasMaxLength(20);
             permission.Property(p => p.Resource).HasConversion<string>().HasMaxLength(20);
             permission.HasIndex(p => new { p.Role, p.Resource }).IsUnique();
+        });
+
+        modelBuilder.Entity<Session>(session =>
+        {
+            session.HasIndex(s => s.Token).IsUnique();
+            session.HasIndex(s => s.UserId);
         });
     }
 }
