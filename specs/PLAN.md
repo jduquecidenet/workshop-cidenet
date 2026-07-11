@@ -13,10 +13,12 @@
 
 ---
 
-## Iteración 2 — Modelo de dominio y esquema base
+## Iteración 2 — Modelo de dominio y esquema base ✅
 
-**Entregable:** Entidades `User` (con estados activo/inactivo/borrado, rol, email, hash de contraseña, flag de cambio de contraseña pendiente), `Role` (catálogo fijo Admin/Editor/Viewer), `Permission` (por rol/recurso/acción) y el log de auditoría. Primera migración que crea el esquema. Seed idempotente del primer Admin (US-019-AUTH).
+**Entregable:** Entidades `User` (con estados activo/inactivo/borrado, rol, email, hash de contraseña, flag de cambio de contraseña pendiente), `Role` (catálogo fijo Admin/Editor/Viewer), `Permission` (por rol/recurso/acción). Primera migración que crea el esquema. Seed idempotente del primer Admin (US-019-AUTH).
 **Done-when:** la migración aplica sobre la base vacía; los 3 roles y la matriz base existen; el seed crea un único Admin por defecto con cambio de contraseña pendiente; tests de US-019 (seed crea Admin / seed idempotente) en verde.
+
+**✅ Verificado:** migración `InitialCreate` aplicada en Postgres (tablas `Users`/`Roles`/`Permissions`); 3 roles + 12 permisos base sembrados; Admin `admin@cidenet.com.co` (Active, MustChangePassword=true); `dotnet test` 5/5 verde. _Nota: el log de auditoría se traslada a la Iteración 9 (donde entran US-011/US-012), para no adelantar modelo sin sus reglas._
 
 ---
 

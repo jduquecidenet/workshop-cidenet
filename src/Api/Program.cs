@@ -33,14 +33,15 @@ app.UseCors(FrontendCorsPolicy);
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
     .WithName("HealthCheck");
 
-// El AppDbContext queda registrado y listo. Cuando definas tu dominio y tu
-// primera migración, aplícala al arrancar (ej.):
-//   if (!app.Environment.IsEnvironment("Testing"))
-//   {
-//       using var scope = app.Services.CreateScope();
-//       await scope.ServiceProvider.GetRequiredService<AppDbContext>()
-//           .Database.MigrateAsync();
-//   }
+// Aplica la migración y siembra los datos de referencia (roles, matriz de permisos
+// base y el primer Admin) al arrancar. En entorno de test no se toca la base real.
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+    await DatabaseSeeder.SeedAsync(db);
+}
 
 app.Run();
 

@@ -1,11 +1,12 @@
+using Domain.Permissions;
+using Domain.Roles;
+using Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence;
 
 /// <summary>
-/// Contexto de EF Core, ya cableado a Postgres y registrado en la API.
-/// Está vacío a propósito: agrega aquí tus DbSet a medida que descubras y
-/// modeles tu dominio, y genera tus migraciones desde ahí.
+/// Contexto de EF Core del módulo de administración de usuarios, roles y permisos.
 /// </summary>
 public class AppDbContext : DbContext
 {
@@ -13,12 +14,37 @@ public class AppDbContext : DbContext
     {
     }
 
-    // Ejemplo (bórralo y pon los tuyos):
-    // public DbSet<MiEntidad> MiEntidades => Set<MiEntidad>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<Permission> Permissions => Set<Permission>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        // Configura aquí tus relaciones y constraints cuando tengas entidades.
+
+        modelBuilder.Entity<Role>(role =>
+        {
+            role.Property(r => r.Name).HasConversion<string>().HasMaxLength(20);
+            role.HasIndex(r => r.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<User>(user =>
+        {
+            user.Property(u => u.Email).IsRequired().HasMaxLength(320);
+            user.HasIndex(u => u.Email).IsUnique();
+            user.Property(u => u.PasswordHash).IsRequired();
+            user.Property(u => u.Status).HasConversion<string>().HasMaxLength(20);
+            user.HasOne(u => u.Role)
+                .WithMany()
+                .HasForeignKey(u => u.RoleId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Permission>(permission =>
+        {
+            permission.Property(p => p.Role).HasConversion<string>().HasMaxLength(20);
+            permission.Property(p => p.Resource).HasConversion<string>().HasMaxLength(20);
+            permission.HasIndex(p => new { p.Role, p.Resource }).IsUnique();
+        });
     }
 }
