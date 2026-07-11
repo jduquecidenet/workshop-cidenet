@@ -22,10 +22,12 @@
 
 ---
 
-## Iteración 3 — Hashing y creación de usuario (reglas de negocio)
+## Iteración 3 — Hashing y creación de usuario (reglas de negocio) ✅
 
 **Entregable:** Servicio de creación de usuario con todas sus validaciones: email único normalizado (trim + minúsculas, case-insensitive), dominio `@cidenet.com.co`, contraseña mín. 8 + fortaleza "Seguro" hasheada, rol obligatorio, sin caracteres especiales, y reactivación de un email en estado "borrado".
 **Done-when:** tests de US-001 en verde (camino feliz + negativos: dominio, duplicado activo/inactivo, sin rol, contraseñas no coinciden, reglas de contraseña, reactivación de borrado, unicidad case-insensitive) y US-009-SEC (hash almacenado, nunca en respuesta).
+
+**✅ Verificado:** `CreateUserService` (capa de aplicación) con reglas del dominio (`PasswordPolicy`, `EmailRules`, `NameRules`); `UserDto` sin contraseña; `dotnet test` 21/21 verde. Cableada la infra real (BCrypt hasher + repos EF + DI) y el seed del Admin ahora usa hash BCrypt. Migración `AddUserNames` aplicada. _El endpoint HTTP `POST /api/users` se implementa en la Iteración 6 (junto al listado/edición), tras la autorización server-side (It. 5)._
 
 ---
 

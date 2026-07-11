@@ -4,12 +4,16 @@ using Domain.Roles;
 namespace Domain.Users;
 
 /// <summary>
-/// Cuenta de usuario del sistema. Entidad rica: sus invariantes viven aquí, no en
-/// servicios sueltos. En esta iteración solo se cubre lo necesario para el seed y el
-/// modelo base; las reglas de creación/edición se añaden en iteraciones posteriores.
+/// Cuenta de usuario del sistema. Entidad rica: sus invariantes y transiciones de estado
+/// viven aquí, no en servicios sueltos. Las validaciones de entrada (formato de email,
+/// caracteres de nombre, política de contraseña) se aplican en la capa de aplicación
+/// usando las reglas del dominio antes de construir/mutar la entidad.
 /// </summary>
 public class User : Entity
 {
+    public string FirstName { get; private set; } = string.Empty;
+    public string? SecondName { get; private set; }
+    public string LastName { get; private set; } = string.Empty;
     public string Email { get; private set; } = string.Empty;
     public string PasswordHash { get; private set; } = string.Empty;
     public bool MustChangePassword { get; private set; }
@@ -23,8 +27,18 @@ public class User : Entity
     {
     }
 
-    private User(string email, string passwordHash, Role role, bool mustChangePassword)
+    private User(
+        string firstName,
+        string? secondName,
+        string lastName,
+        string email,
+        string passwordHash,
+        Role role,
+        bool mustChangePassword)
     {
+        FirstName = firstName;
+        SecondName = secondName;
+        LastName = lastName;
         Email = email;
         PasswordHash = passwordHash;
         Role = role;
@@ -34,14 +48,51 @@ public class User : Entity
     }
 
     /// <summary>
-    /// Crea un usuario activo. El email se normaliza (trim + minúsculas) — la unicidad
-    /// y demás validaciones se aplican en la capa de aplicación en iteraciones siguientes.
+    /// Crea un usuario activo. El email se normaliza (trim + minúsculas). Los nombres son
+    /// opcionales en la firma para el seed/tests, pero la capa de aplicación siempre los valida.
     /// </summary>
-    public static User Create(string email, string passwordHash, Role role, bool mustChangePassword = false)
+    public static User Create(
+        string email,
+        string passwordHash,
+        Role role,
+        string firstName = "",
+        string? secondName = null,
+        string lastName = "",
+        bool mustChangePassword = false)
     {
-        return new User(NormalizeEmail(email), passwordHash, role, mustChangePassword);
+        return new User(firstName, secondName, lastName, NormalizeEmail(email), passwordHash, role, mustChangePassword);
+    }
+
+    /// <summary>
+    /// Reactiva un usuario en estado borrado: actualiza su información y su rol, y lo deja activo.
+    /// </summary>
+    public void Reactivate(string firstName, string? secondName, string lastName, string passwordHash, Role role)
+    {
+        FirstName = firstName;
+        SecondName = secondName;
+        LastName = lastName;
+        PasswordHash = passwordHash;
+        Role = role;
+        RoleId = role.Id;
+        Status = UserStatus.Active;
+        MustChangePassword = false;
+        Touch();
+    }
+
+    public void Deactivate()
+    {
+        Status = UserStatus.Inactive;
+        Touch();
+    }
+
+    public void Delete()
+    {
+        Status = UserStatus.Deleted;
+        Touch();
     }
 
     public static string NormalizeEmail(string email) =>
         (email ?? string.Empty).Trim().ToLowerInvariant();
+
+    private void Touch() => UpdatedAt = DateTime.UtcNow;
 }

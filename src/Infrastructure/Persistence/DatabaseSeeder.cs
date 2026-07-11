@@ -1,6 +1,7 @@
 using Domain.Permissions;
 using Domain.Roles;
 using Domain.Users;
+using Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence;
@@ -14,9 +15,10 @@ public static class DatabaseSeeder
 {
     public const string DefaultAdminEmail = "admin@cidenet.com.co";
 
-    // Marcador temporal de contraseña. El hashing real y el flujo de credenciales
-    // se implementan en las iteraciones de creación de usuario / autenticación.
-    private const string DefaultAdminPasswordHash = "SEED_TEMP_PASSWORD_HASH";
+    // Contraseña inicial del Admin sembrado. Debe cambiarse obligatoriamente en el primer
+    // login (US-019-AUTH). Se almacena hasheada, nunca en texto plano (US-009-SEC).
+    public const string DefaultAdminPassword = "Camb!ame2026";
+    private static readonly BcryptPasswordHasher Hasher = new();
 
     public static async Task SeedAsync(AppDbContext db)
     {
@@ -66,8 +68,10 @@ public static class DatabaseSeeder
         var adminRole = await db.Roles.FirstAsync(r => r.Name == RoleName.Admin);
         var admin = User.Create(
             DefaultAdminEmail,
-            DefaultAdminPasswordHash,
+            Hasher.Hash(DefaultAdminPassword),
             adminRole,
+            firstName: "System",
+            lastName: "Admin",
             mustChangePassword: true);
 
         db.Users.Add(admin);
