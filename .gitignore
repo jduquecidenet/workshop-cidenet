@@ -16,3 +16,6 @@ Thumbs.db
 
 # Postgres data volume (if bind-mounted locally)
 pgdata/
+
+# Brief del facilitador (binario de referencia, no versionar)
+Brief-Modulo-Usuarios-participantes.pdf
