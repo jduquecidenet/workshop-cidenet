@@ -2,6 +2,7 @@ using Api.Security;
 using Application.Abstractions;
 using Application.Common;
 using Application.Users;
+using Domain.Auditing;
 using Domain.Permissions;
 using Domain.Roles;
 using Domain.Users;
@@ -44,7 +45,8 @@ public static class UsersEndpoints
             CreateUserCommand command,
             ICurrentUser currentUser,
             IPermissionService permissions,
-            CreateUserService createUser) =>
+            CreateUserService createUser,
+            IAuditLog audit) =>
         {
             var denied = await EndpointAuthorization.CheckAsync(currentUser, permissions, Resource.Users, PermissionAction.Create);
             if (denied is not null)
@@ -55,6 +57,7 @@ public static class UsersEndpoints
             try
             {
                 var dto = await createUser.CreateAsync(command);
+                await audit.RecordAsync(currentUser.UserId, dto.Id, AuditActions.UserCreated);
                 return Results.Created($"/api/users/{dto.Id}", dto);
             }
             catch (ValidationException ex)
@@ -69,7 +72,8 @@ public static class UsersEndpoints
             EditUserCommand command,
             ICurrentUser currentUser,
             IPermissionService permissions,
-            EditUserService editUser) =>
+            EditUserService editUser,
+            IAuditLog audit) =>
         {
             var denied = await EndpointAuthorization.CheckAsync(currentUser, permissions, Resource.Users, PermissionAction.Update);
             if (denied is not null)
@@ -80,6 +84,7 @@ public static class UsersEndpoints
             try
             {
                 var dto = await editUser.EditAsync(id, command);
+                await audit.RecordAsync(currentUser.UserId, id, AuditActions.UserUpdated);
                 return Results.Ok(dto);
             }
             catch (ValidationException ex)
@@ -98,7 +103,8 @@ public static class UsersEndpoints
             StatusChangeRequest request,
             ICurrentUser currentUser,
             IPermissionService permissions,
-            ChangeUserStatusService changeStatus) =>
+            ChangeUserStatusService changeStatus,
+            IAuditLog audit) =>
         {
             var denied = await EndpointAuthorization.CheckAsync(currentUser, permissions, Resource.Users, PermissionAction.Update);
             if (denied is not null)
@@ -114,6 +120,7 @@ public static class UsersEndpoints
             try
             {
                 await changeStatus.ChangeAsync(currentUser.UserId, id, status);
+                await audit.RecordAsync(currentUser.UserId, id, AuditActions.UserStatusChanged, status.ToString());
                 return Results.NoContent();
             }
             catch (ValidationException ex)
@@ -136,7 +143,8 @@ public static class UsersEndpoints
             ResetPasswordRequest request,
             ICurrentUser currentUser,
             IPermissionService permissions,
-            ResetPasswordService resetPassword) =>
+            ResetPasswordService resetPassword,
+            IAuditLog audit) =>
         {
             var denied = await EndpointAuthorization.CheckAsync(currentUser, permissions, Resource.Users, PermissionAction.Update);
             if (denied is not null)
@@ -147,6 +155,7 @@ public static class UsersEndpoints
             try
             {
                 await resetPassword.ResetAsync(currentUser.UserId, id, request.TemporaryPassword);
+                await audit.RecordAsync(currentUser.UserId, id, AuditActions.PasswordReset);
                 return Results.NoContent();
             }
             catch (ValidationException ex)
@@ -168,7 +177,8 @@ public static class UsersEndpoints
             Guid id,
             ICurrentUser currentUser,
             IPermissionService permissions,
-            DeleteUserService deleteUser) =>
+            DeleteUserService deleteUser,
+            IAuditLog audit) =>
         {
             var denied = await EndpointAuthorization.CheckAsync(currentUser, permissions, Resource.Users, PermissionAction.Delete);
             if (denied is not null)
@@ -179,6 +189,7 @@ public static class UsersEndpoints
             try
             {
                 await deleteUser.DeleteAsync(currentUser.UserId, id);
+                await audit.RecordAsync(currentUser.UserId, id, AuditActions.UserDeleted);
                 return Results.NoContent();
             }
             catch (BusinessRuleException ex)
