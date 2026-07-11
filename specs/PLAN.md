@@ -116,10 +116,12 @@
 
 ---
 
-## Iteración 13 — Frontend: matriz de permisos, mi perfil y reporte de auditoría
+## Iteración 13 — Frontend: matriz de permisos, mi perfil y reporte de auditoría ✅
 
 **Entregable:** Matriz de permisos con toggles (columna Admin deshabilitada, Editor solo lectura); pantalla "Mi perfil"; reporte de auditoría con filtros (solo Admin).
 **Done-when:** tests de componente de la matriz (toggles según rol), perfil y reporte en verde; pantallas funcionan contra el API.
+
+**✅ Verificado:** `npm test` 21/21 verde + `npm run build` OK. Cliente API extendido (`getPermissions`/`updatePermission`/`updateOwnProfile`/`getAuditLog`). `PermissionsPage` (matriz de toggles; Admin edita salvo columna Admin deshabilitada; Editor solo lectura), `ProfilePage` (editar nombres/email + cambiar contraseña; sin rol/estado editables), `AuditLogPage` (tabla + estado vacío). `AppShell` con navegación por rol (Usuarios/Permisos/Mi perfil/Reportes) y cierre de sesión. Verificado end-to-end contra Docker (permisos, audit-log y perfil vía proxy → 200). **🎉 Frontend del MVP completo.**
 
 ---
 

@@ -181,6 +181,63 @@ export async function listRoles(): Promise<string[]> {
   return roles.map((r) => r.name);
 }
 
+export interface PermissionRow {
+  role: string;
+  resource: string;
+  canCreate: boolean;
+  canRead: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
+}
+
+export interface AuditEntry {
+  id: string;
+  actorUserId?: string | null;
+  targetUserId?: string | null;
+  action: string;
+  details?: string | null;
+  timestamp: string;
+}
+
+export async function getPermissions(): Promise<PermissionRow[]> {
+  const response = await request("/api/permissions");
+  if (!response.ok) {
+    throw await readError(response);
+  }
+  return response.json();
+}
+
+export async function updatePermission(
+  role: string,
+  resource: string,
+  action: string,
+  allowed: boolean,
+): Promise<void> {
+  const response = await request("/api/permissions", {
+    method: "PUT",
+    body: JSON.stringify({ role, resource, action, allowed }),
+  });
+  if (!response.ok) {
+    throw await readError(response);
+  }
+}
+
+export async function updateOwnProfile(input: EditUserInput): Promise<User> {
+  const response = await request("/api/me", { method: "PUT", body: JSON.stringify(input) });
+  if (!response.ok) {
+    throw await readError(response);
+  }
+  return response.json();
+}
+
+export async function getAuditLog(): Promise<AuditEntry[]> {
+  const response = await request("/api/audit-log");
+  if (!response.ok) {
+    throw await readError(response);
+  }
+  return response.json();
+}
+
 /// Detecta el estado de la sesión a partir de GET /api/me:
 /// 200 → autenticado; 403 → sesión válida pero con cambio de contraseña pendiente; resto → sin sesión.
 export async function fetchSession(): Promise<SessionResult> {
