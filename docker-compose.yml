@@ -33,7 +33,10 @@ services:
     build:
       context: ./frontend
     environment:
-      VITE_API_URL: "http://localhost:5000"
+      # El navegador habla con el dev server (same-origin) y este hace de proxy al API,
+      # de modo que la cookie de sesión es same-origin. VITE_API_URL vacío = base relativa.
+      VITE_API_URL: ""
+      VITE_API_TARGET: "http://api:8080"
     ports:
       - "5173:5173"
     depends_on:

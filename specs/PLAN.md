@@ -98,10 +98,12 @@
 
 ---
 
-## Iteración 11 — Frontend: login y shell autenticado
+## Iteración 11 — Frontend: login y shell autenticado ✅
 
 **Entregable:** Pantalla de login (mensaje genérico, cambio forzado de contraseña temporal), manejo de sesión/expiración y logout, layout base con navegación según rol.
 **Done-when:** tests de componente (Vitest) del login y del flujo de cambio forzado pasando; login real contra el API funciona end-to-end.
+
+**✅ Verificado:** `npm test` 6/6 verde + `npm run build` OK. Cliente API (`login`/`logout`/`changePassword`/`fetchSession`, `credentials: include`, `ApiError`), `AuthProvider`/`useAuth` (estados loading/anonymous/mustChange/authenticated), `LoginPage` (mensaje genérico), `ChangePasswordPage` (cambio forzado), `AppShell` (navegación por rol + cerrar sesión). Proxy de Vite (`/api` + `/health` → API) para que la cookie sea same-origin; `docker-compose` pasa `VITE_API_TARGET=http://api:8080`. Verificado end-to-end contra Docker: login vía proxy (5173) setea cookie y `/api/me` responde 200. _Las pantallas de gestión (tabla, formularios, matriz, reportes) se construyen en las Its. 12-13._
 
 ---
 
