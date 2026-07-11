@@ -78,10 +78,12 @@
 
 ---
 
-## Iteración 9 — Matriz de permisos (ver y editar) con auditoría
+## Iteración 9 — Matriz de permisos (ver y editar) con auditoría ✅
 
 **Entregable:** `GET /api/permissions` y `PUT /api/permissions`; columna Admin no editable (UI + backend), solo Editor/Viewer editables, dejar rol sin permisos permitido, roles inmutables (US-012-AUD), y log inmutable de cambios sobre usuarios (US-011-AUD).
 **Done-when:** tests de US-005 (ver por rol, Viewer 403), US-006 (editar permiso, columna Admin bloqueada UI y backend, rol sin permisos válido), US-011-AUD (log de cada acción, log inmutable) y US-012-AUD (no crear/eliminar roles) en verde.
+
+**✅ Verificado:** `dotnet test` 93/93 verde. `PermissionMatrixService` (ver matriz; editar rechazando la columna Admin→409) + `Permission.Set`; `EfPermissionRepository`. Endpoints `GET/PUT /api/permissions` (Viewer→403, Editor no edita→403) y `GET /api/roles` (read-only; POST/DELETE roles no existen → rechazados). Log de auditoría (`AuditEntry` append-only, `IAuditLog`/`EfAuditLog`) registrado en los endpoints de usuarios (crear/editar/estado/borrar/reset) y de permisos; migración `AddAuditEntries`. Verificado end-to-end contra Docker (matriz 12 filas · Admin no editable 409 · Editor editable 204 · roles read-only · auditoría persistida). _El reporte de auditoría legible (US-015) es la It. 10; el log ya se está escribiendo._
 
 ---
 

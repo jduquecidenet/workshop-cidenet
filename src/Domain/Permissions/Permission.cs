@@ -31,6 +31,26 @@ public class Permission : Entity
         CanDelete = canDelete;
     }
 
+    /// <summary>Activa o desactiva una acción concreta de este permiso.</summary>
+    public void Set(PermissionAction action, bool allowed)
+    {
+        switch (action)
+        {
+            case PermissionAction.Create:
+                CanCreate = allowed;
+                break;
+            case PermissionAction.Read:
+                CanRead = allowed;
+                break;
+            case PermissionAction.Update:
+                CanUpdate = allowed;
+                break;
+            case PermissionAction.Delete:
+                CanDelete = allowed;
+                break;
+        }
+    }
+
     /// <summary>Indica si este permiso habilita la acción indicada.</summary>
     public bool IsAllowed(PermissionAction action) => action switch
     {

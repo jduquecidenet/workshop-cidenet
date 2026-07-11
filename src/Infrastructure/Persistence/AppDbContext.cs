@@ -1,3 +1,4 @@
+using Domain.Auditing;
 using Domain.Permissions;
 using Domain.Roles;
 using Domain.Sessions;
@@ -19,6 +20,7 @@ public class AppDbContext : DbContext
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<Session> Sessions => Set<Session>();
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -53,6 +55,13 @@ public class AppDbContext : DbContext
         {
             session.HasIndex(s => s.Token).IsUnique();
             session.HasIndex(s => s.UserId);
+        });
+
+        modelBuilder.Entity<AuditEntry>(audit =>
+        {
+            audit.Property(a => a.Action).IsRequired().HasMaxLength(40);
+            audit.HasIndex(a => a.Action);
+            audit.HasIndex(a => a.Timestamp);
         });
     }
 }

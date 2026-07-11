@@ -2,6 +2,7 @@ using Api.Endpoints;
 using Api.Security;
 using Application.Abstractions;
 using Application.Auth;
+using Application.Permissions;
 using Application.Users;
 using Infrastructure.Persistence;
 using Infrastructure.Security;
@@ -39,6 +40,9 @@ builder.Services.AddScoped<IUserRepository, EfUserRepository>();
 builder.Services.AddScoped<IRoleRepository, EfRoleRepository>();
 builder.Services.AddScoped<ISessionRepository, EfSessionRepository>();
 builder.Services.AddScoped<IPermissionService, EfPermissionService>();
+builder.Services.AddScoped<IPermissionRepository, EfPermissionRepository>();
+builder.Services.AddScoped<IAuditLog, EfAuditLog>();
+builder.Services.AddScoped<PermissionMatrixService>();
 builder.Services.AddScoped<CreateUserService>();
 builder.Services.AddScoped<ListUsersService>();
 builder.Services.AddScoped<EditUserService>();
@@ -71,6 +75,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
 
 app.MapAuthEndpoints();
 app.MapUsersEndpoints();
+app.MapPermissionsEndpoints();
 
 // Aplica la migración y siembra los datos de referencia (roles, matriz de permisos
 // base y el primer Admin) al arrancar. En entorno de test no se toca la base real.
