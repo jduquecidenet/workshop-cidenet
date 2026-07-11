@@ -79,6 +79,16 @@ public class User : Entity
         Touch();
     }
 
+    /// <summary>Actualiza los datos de perfil (no el rol, ni la contraseña, ni el estado).</summary>
+    public void UpdateProfile(string firstName, string? secondName, string lastName, string normalizedEmail)
+    {
+        FirstName = firstName;
+        SecondName = secondName;
+        LastName = lastName;
+        Email = normalizedEmail;
+        Touch();
+    }
+
     /// <summary>Cambia la contraseña y limpia el flag de cambio obligatorio (US-017-AUTH).</summary>
     public void ChangePassword(string newPasswordHash)
     {
